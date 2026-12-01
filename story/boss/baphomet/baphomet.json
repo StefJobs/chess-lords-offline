@@ -1,0 +1,50 @@
+{
+ "frameWidth": 320,
+ "frameHeight": 236,
+ "boardTop": 128,
+ "base": 230,
+ "scale": 0.78,
+ "source": "tools/morts/source/BALTHAZAR_BAPHOMET.jpeg",
+ "anims": {
+  "IDLE": {
+   "frames": 8,
+   "fps": 4,
+   "loop": true
+  },
+  "APPEAR": {
+   "frames": 14,
+   "fps": 10,
+   "loop": false
+  },
+  "CHARGE": {
+   "frames": 6,
+   "fps": 7,
+   "loop": false
+  },
+  "CHARGELOOP": {
+   "frames": 6,
+   "fps": 6,
+   "loop": true
+  },
+  "ATTACK": {
+   "frames": 8,
+   "fps": 8,
+   "loop": false
+  },
+  "RECOVER": {
+   "frames": 6,
+   "fps": 4,
+   "loop": true
+  },
+  "HURT": {
+   "frames": 4,
+   "fps": 9,
+   "loop": false
+  },
+  "DISSOLVE": {
+   "frames": 15,
+   "fps": 9,
+   "loop": false
+  }
+ }
+}

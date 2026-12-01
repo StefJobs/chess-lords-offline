@@ -1,0 +1,68 @@
+{
+ "frameWidth": 224,
+ "frameHeight": 176,
+ "base": 170,
+ "tile": 28,
+ "source": "tools/morts/source/EZECHIEL_01.jpeg, EZECHIEL_02.jpeg",
+ "anims": {
+  "IDLE": {
+   "frames": 6,
+   "fps": 6,
+   "loop": true
+  },
+  "CRAWL": {
+   "frames": 6,
+   "fps": 8,
+   "loop": false
+  },
+  "INVOKE": {
+   "frames": 6,
+   "fps": 8,
+   "loop": false
+  },
+  "CHARGE": {
+   "frames": 4,
+   "fps": 6,
+   "loop": true
+  },
+  "TOCHARGE": {
+   "frames": 2,
+   "fps": 10,
+   "loop": false
+  },
+  "CAST": {
+   "frames": 8,
+   "fps": 9,
+   "loop": false
+  },
+  "LOW": {
+   "frames": 4,
+   "fps": 4,
+   "loop": true
+  },
+  "TOLOW": {
+   "frames": 2,
+   "fps": 10,
+   "loop": false
+  },
+  "HURT": {
+   "frames": 5,
+   "fps": 10,
+   "loop": false
+  },
+  "RISE": {
+   "frames": 2,
+   "fps": 9,
+   "loop": false
+  },
+  "DEFEAT": {
+   "frames": 7,
+   "fps": 7,
+   "loop": false
+  }
+ },
+ "scepter": [
+  98,
+  58
+ ]
+}
