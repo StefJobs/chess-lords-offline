@@ -22,9 +22,8 @@ const drag = async (from, to) => {
 const place = async () => JSON.parse(await ev(`JSON.stringify(${X}.gsm.snapshot().placement)`));
 // accès
 await page.touchscreen.tap(vp.width / 2, vp.height / 2); await sleep(900);
-for (let i = 0; i < 5; i++) { await tap('title', 360, 290); await sleep(200); }
-await sleep(300);
 await tapText('title', '^OPTIONS$'); await sleep(800);
+ok('« Mode Studio » directement dans les Options (aucun déverrouillage)', !!(await textPos('title', '^Mode Studio$')));
 await tapText('title', '^OUVRIR$');
 await until(`${G}.scene.isActive('studio')`, 20000, 'studio'); await sleep(3000);
 await page.screenshot({ path: '/tmp/s-1.png' });
