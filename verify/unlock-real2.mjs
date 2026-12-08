@@ -1,0 +1,32 @@
+import { open, serve, sleep } from './harness.mjs';
+const srv = await serve('/tmp/off-check', 8773);
+let S = await open(srv.url);
+await S.page.addStyleTag({ content: '#cl-off, #cl-badge { display: none !important; }' }).catch(() => {});
+const { G } = S;
+const run = async (S) => {
+  const { ev, until, page } = S;
+  await until(`${G}.scene.isActive('title')`, 30000, 'titre'); await sleep(1500);
+  return page;
+};
+let page = await run(S);
+const vp = page.viewport();
+const toScreen = (gx, gy) => S.ev(`(() => { const s = ${G}.scene.getScene('title'); const cam = s.cameras.main; const c = ${G}.canvas.getBoundingClientRect(); const sx = c.width / ${G}.scale.gameSize.width, sy = c.height / ${G}.scale.gameSize.height; return [c.left + (${gx} - cam.scrollX) * sx, c.top + (${gy} - cam.scrollY) * sy]; })()`);
+await page.touchscreen.tap(vp.width / 2, vp.height / 2); await sleep(900);
+const [vx, vy] = await toScreen(360, 290);
+for (let i = 0; i < 5; i++) { await page.touchscreen.tap(vx, vy); await sleep(200); }
+await sleep(300); await page.screenshot({ path: '/tmp/u-1.png' });
+console.log('textes', JSON.stringify(await S.ev(`${G}.scene.getScene('title').children.list.filter((o) => typeof o.text === 'string').map((o) => o.text)`)));
+console.log('devTools', await S.ev(`JSON.parse(localStorage.getItem('chess-factions.settings.v1')).devTools`));
+const [ox, oy] = await toScreen(360 + 178, 1186);
+await page.touchscreen.tap(ox, oy); await sleep(900);
+await page.screenshot({ path: '/tmp/u-2.png' });
+const walk = `(l) => l.flatMap((o) => [o, ...(o.list ? walk(o.list) : [])])`;
+console.log('options', JSON.stringify(await S.ev(`(() => { const walk = (l) => l.flatMap((o) => [o, ...(o.list ? walk(o.list) : [])]); return walk(${G}.scene.getScene('title').children.list).filter((o) => typeof o.text === 'string').map((o) => o.text); })()`)));
+const b = await S.ev(`(() => { const walk = (l) => l.flatMap((o) => [o, ...(o.list ? walk(o.list) : [])]); const t = walk(${G}.scene.getScene('title').children.list).find((o) => o.text === 'OUVRIR'); const m = t.getWorldTransformMatrix(); return [m.tx, m.ty]; })()`);
+const [bx, by] = await toScreen(b[0], b[1]);
+await page.touchscreen.tap(bx, by);
+await S.until(`${G}.scene.isActive('studio')`, 20000, 'studio'); await sleep(1500);
+await page.screenshot({ path: '/tmp/u-3.png' });
+console.log('Studio ouvert par toucher réel :', await S.ev(`${G}.scene.isActive('studio')`));
+console.log('erreurs', S.errors.length);
+await S.browser.close(); srv.close();
