@@ -1,0 +1,23 @@
+import { openStudio } from './rec.mjs';
+import { helpers } from './shotlib.mjs';
+const S = await openStudio({ port: 8792 });
+const H = helpers(S);
+// Onishima (Blancs, Dame d'Onishima) au pavillon de nuit : un Cavalier avance, puis la Dame prend la Dame adverse
+await H.mission({ campaign: 'onishima', mission: 'M01' }, { fen: 'r1b1kb1r/pppp1ppp/2n2n2/3q4/4P3/2N2N2/PPP2PPP/R1BQKB1R w KQkq - 0 1' });
+await S.startClip('intro');
+await S.rec(15);
+S.mark('cavalier');
+await H.move('f3', 'g5');
+await S.recUntil(`!${H.GS}.gsm.isBusy()`, 200);
+await S.rec(6);
+S.mark('reponse');
+await H.move('h7', 'h6');
+await S.recUntil(`!${H.GS}.gsm.isBusy()`, 200);
+await S.rec(6);
+S.mark('dame');
+await H.move('d1', 'd5');
+await S.recUntil(`!${H.GS}.gsm.isBusy()`, 400);
+await S.rec(30);
+const c = await S.endClip();
+console.log(c.n, JSON.stringify(c.marks), 'erreurs', S.errors.slice(0, 3));
+await S.close();

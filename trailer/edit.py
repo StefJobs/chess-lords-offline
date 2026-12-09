@@ -1,0 +1,177 @@
+"""Montage du trailer : images des plans (720 × 1280) → 1080 × 1920, textes, assombrissement, image finale.
+
+Grille musicale (THEME_TRAILER.mp3, 37,227 s) : montée 106,7 BPM (mesures à 0,368 / 2,617 / 4,866 / 7,115),
+drop à 9,364 puis mesures de 2,184 s (109,9 BPM) ; pont à 29,02 ; anacrouse 34,94 ; frappe finale 35,485.
+"""
+import json, os, sys
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+
+FPS = 30
+DUR = 37.2275
+NF = int(round(DUR * FPS))  # 1117
+OUT = '/home/claude/trailer/out'
+CL = '/home/claude/trailer/clips'
+FONT = '/home/claude/chess-lords-offline/fonts/IMFellEnglishSC.woff'
+BAR = 2.184
+D = 9.364
+
+def f(t):
+    return int(round(t * FPS))
+
+# (début dans le trailer en s, plan, image de départ du plan) — chaque plan court jusqu'au suivant
+SEGMENTS = [
+    (0.000, 'intro', 66),              # la Dame d'Onishima avance puis prend : éclair (img 210) juste avant 4,866
+    (4.866, 'map', 22),                # carte du monde : glissement du Clan Onishima vers Esperia
+    (6.553, 'esperia', 2),             # Esperia, salle du trône : Eustach
+    (D + 0 * BAR, 'swap', 34),         # DROP : Permutation d'élite (Haschachin)
+    (D + 1 * BAR, 'pact', 43),         # Pacte sanglant (Sombrelames)
+    (D + 2 * BAR, 'divine', 41),       # Intervention divine (Faucon)
+    (D + 3 * BAR, 'fees', 30),         # Alliance Sylvestre contre la Cour des Fées
+    (D + 4 * BAR, 'genie', 65),        # le Génie de la lampe (Haschachin) : duel, poing, éclair (img 171)
+    (D + 6 * BAR, 'online', 28),       # multijoueur en ligne : d4, puis Fb4+ échec
+    (D + 7 * BAR, 'ignir', 57),        # Ignir : préparation, souffle ; 1re explosion (img 117) sur l'accent 26,67
+    (29.020, 'sombre', 0),             # Balthazar, Pandémonium
+    (31.204, 'baph', 1),               # apparition de Baphomet (vraie animation APPEAR), puis assombrissement
+    (35.485, 'final', 0),              # illustration finale + PRIVATE BETA
+]
+
+# textes : (texte, début, fin, centre y en px finaux)
+TEXTS = [
+    ('DARK FANTASY\nCHESS RPG', 0.45, 4.70, 320),
+    ('STORY MODE', 5.00, 9.25, 300),
+    ('MAGICAL POWERS', 9.50, 15.80, 300),
+    ('6 UNIQUE FACTIONS', 16.05, 22.35, 300),
+    ('ONLINE MULTIPLAYER', 22.60, 24.55, 300),
+    ('EPIC BOSS BATTLES', 24.80, 28.90, 1455),
+]
+DARK_FROM, DARK_TO = 33.55, 35.40   # Baphomet entièrement déployé → noir
+
+GOLD = (236, 198, 112)
+INK = (20, 10, 4)
+
+
+def frames_of(clip):
+    return len([n for n in os.listdir(f'{CL}/{clip}') if n.endswith('.png')])
+
+
+def upscale(im):
+    # pixel art : agrandissement ×3 au plus proche puis réduction ÷2 par moyenne (net, sans bavure)
+    return im.resize((2160, 3840), Image.NEAREST).resize((1080, 1920), Image.BOX)
+
+
+_text_cache = {}
+_GL = json.load(open('/home/claude/trailer/chroniques.json'))
+TONE = {'light': (0xff, 0xf4, 0xd2), 'mid': (0xf5, 0xdf, 0xac), 'dark': (0xcf, 0xa7, 0x66), 'shadow': (0x12, 0x0c, 0x08)}
+
+
+def text_layer(s, size=6, maxw=1000):
+    if '\n' in s:
+        parts = [text_layer(x, size, maxw) for x in s.split('\n')]
+        W = max(p.width for p in parts); gap = -size * 3
+        H = sum(p.height for p in parts) + gap * (len(parts) - 1)
+        out = Image.new('RGBA', (W, H), (0, 0, 0, 0)); y = 0
+        for p in parts:
+            out.alpha_composite(p, ((W - p.width) // 2, y)); y += p.height + gap
+        return out
+    return _line(s, size, maxw)
+
+
+def _line(s, size, maxw):
+    """Texte dans la police de titre du jeu (Chroniques royales, ton « or ») : pixels nets à l'échelle
+    entière, dégradé ivoire doré, contour et ombre sombres comme les titres du jeu."""
+    key = (s, size, maxw)
+    if key in _text_cache:
+        return _text_cache[key]
+    acc, cap = _GL['ACC'], _GL['CAP']
+    rows = [_GL['glyphs'][c] for c in s]
+    wpx = sum(len(r[0]) + 2 for r in rows)
+    hpx = len(rows[0])
+    P = size or max(3, min(8, maxw // (wpx + 2)))
+    W, H = (wpx + 4) * P, (hpx + 4) * P
+    lay = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    px = lay.load()
+    def block(x, y, col):
+        for dy in range(P):
+            for dx in range(P):
+                px[x * P + dx, y * P + dy] = col
+    ink = []
+    x0 = 2
+    for r in rows:
+        for y, line in enumerate(r):
+            for x, c in enumerate(line):
+                if c == '#':
+                    ink.append((x0 + x, 2 + y))
+        x0 += len(r[0]) + 2
+    sh = TONE['shadow'] + (255,)
+    for (x, y) in ink:   # contour sombre d'un pixel + ombre portée
+        for dy in (-1, 0, 1, 2):
+            for dx in (-1, 0, 1, 2):
+                block(x + dx, y + dy, sh)
+    for (x, y) in ink:
+        rel = ((y - 2) - acc) / (cap - 1)
+        col = TONE['light'] if rel < 0.25 else TONE['dark'] if rel > 0.72 else TONE['mid']
+        block(x, y, col + (255,))
+    _text_cache[key] = lay
+    return lay
+
+
+def final_frame():
+    bg = Image.new('RGB', (1080, 1920), (0, 0, 0))
+    art = Image.open('/mnt/user-data/uploads/cf8416f4-image.png').convert('RGB').resize((1080, 1080), Image.LANCZOS)
+    y0 = 360
+    bg.paste(art, (0, y0))
+    t = text_layer('PRIVATE BETA', 7)
+    bg_rgba = bg.convert('RGBA')
+    bg_rgba.alpha_composite(t, (540 - t.width // 2, y0 + 1080 + 70 - t.height // 2))
+    return bg_rgba.convert('RGB')
+
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    segs = SEGMENTS + [(DUR, None, 0)]
+    plan = []
+    for i in range(len(SEGMENTS)):
+        t0, clip, s0 = segs[i]
+        t1 = segs[i + 1][0]
+        a, b = f(t0), f(t1)
+        plan.append((a, b, clip, s0))
+    fin = final_frame()
+    edl = []
+    for k in range(NF):
+        seg = next(p for p in plan if p[0] <= k < p[1])
+        a, b, clip, s0 = seg
+        if clip == 'final':
+            im = fin.copy()
+            # apparition sur la frappe : 3 images depuis le noir
+            n = k - a
+            if n < 3:
+                im = Image.blend(Image.new('RGB', im.size), im, (n + 1) / 4)
+            edl.append((k, 'final', n))
+        else:
+            src = min(s0 + (k - a), frames_of(clip) - 1)
+            im = upscale(Image.open(f'{CL}/{clip}/{src:05d}.png').convert('RGB'))
+            edl.append((k, clip, src))
+        t = k / FPS
+        if DARK_FROM <= t < SEGMENTS[-1][0]:
+            g = min(1.0, (t - DARK_FROM) / (DARK_TO - DARK_FROM))
+            g = g * g * (3 - 2 * g)  # progression douce
+            im = Image.eval(im, lambda v, g=g: int(v * (1 - g)))
+        for s, ta, tb, y in TEXTS:
+            if ta <= t < tb:
+                fade = 7
+                al = min(1.0, (t - ta) * FPS / fade, (tb - t) * FPS / fade)
+                lay = text_layer(s)
+                if al < 1:
+                    lay = lay.copy()
+                    lay.putalpha(lay.getchannel('A').point(lambda v, al=al: int(v * al)))
+                rgba = im.convert('RGBA')
+                rgba.alpha_composite(lay, (540 - lay.width // 2, y - lay.height // 2))
+                im = rgba.convert('RGB')
+        im.save(f'{OUT}/{k:05d}.png', compress_level=1)
+    json.dump({'plan': plan, 'edl': edl}, open('/home/claude/trailer/edl.json', 'w'))
+    print('images', NF)
+
+
+if __name__ == '__main__':
+    main()

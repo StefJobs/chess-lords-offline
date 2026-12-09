@@ -1,0 +1,14 @@
+import { openStudio } from './rec.mjs';
+const S = await openStudio({ port: 8791 });
+const { ev, G, until, pump, startClip, rec, endClip } = S;
+const GS = `${G}.scene.getScene('game')`;
+await ev(`(() => { const s = JSON.parse(localStorage.getItem('chess-factions.settings.v1')); s.showGlyphs = false; localStorage.setItem('chess-factions.settings.v1', JSON.stringify(s)); ${G}.scene.getScene('game').showBriefing = () => {}; return true; })()`);
+await ev(`(${G}.scene.getScene('title').scene.start('game', { mission: { campaign: 'morts', mission: 'M04', phase: 2, retry: true, side: 'w' } }), true)`);
+await until(`${G}.scene.isActive('game') && !!${GS}.special && !!${GS}.special.view.sprite`, 60000, 'boss');
+await pump(1500);
+await startClip('baph');
+await ev(`(() => { const v = ${GS}.special.view; const sp = v.sprite; sp.done = null; sp.next = null; void sp.play('APPEAR').then(() => sp.play(v.rules.phase === 'charge' ? 'CHARGE' : v.idleAnim(), v.idleAnim())); window.__trailer.sfx.play('portal'); return true; })()`);
+await rec(300);
+const c = await endClip();
+console.log('images', c.n, 'erreurs', S.errors.slice(0, 3));
+await S.close();
