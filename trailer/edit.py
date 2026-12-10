@@ -118,6 +118,35 @@ def _line(s, size, maxw):
     return lay
 
 
+_band_cache = {}
+
+
+def band_layer(h, al=1.0):
+    """Bandeau sombre derrière un texte : pleine largeur, bords haut et bas fondus, liseré doré discret,
+    pour que le titre se détache des images du jeu."""
+    key = (h, round(al, 3))
+    if key in _band_cache:
+        return _band_cache[key]
+    pad, feather, core = 34, 46, 0.72
+    H = h + 2 * (pad + feather)
+    col = np.zeros((H,), np.float32)
+    for yy in range(H):
+        d = min(yy, H - 1 - yy)
+        col[yy] = core if d >= feather else core * (d / feather) ** 1.5
+    a = (col * 255 * al).astype(np.uint8)
+    arr = np.zeros((H, 1080, 4), np.uint8)
+    arr[:, :, 0:3] = (8, 5, 12)
+    arr[:, :, 3] = a[:, None]
+    for yy in (feather + 6, H - feather - 7):   # liserés dorés, effacés vers les bords de l'écran
+        xs = np.arange(1080)
+        fade = np.clip(1 - np.abs(xs - 540) / 470, 0, 1) ** 1.2
+        arr[yy:yy + 3, :, 0:3] = (201, 160, 72)
+        arr[yy:yy + 3, :, 3] = (fade * 150 * al).astype(np.uint8)[None, :]
+    out = Image.fromarray(arr, 'RGBA')
+    _band_cache[key] = out
+    return out
+
+
 def final_frame(beta=True):
     bg = Image.new('RGB', (1080, 1920), (0, 0, 0))
     art = Image.open('/mnt/user-data/uploads/cf8416f4-image.png').convert('RGB').resize((1080, 1080), Image.LANCZOS)
@@ -176,6 +205,7 @@ def main():
                     lay = lay.copy()
                     lay.putalpha(lay.getchannel('A').point(lambda v, al=al: int(v * al)))
                 rgba = im.convert('RGBA')
+                rgba.alpha_composite(band_layer(lay.height, al), (0, y - band_layer(lay.height, 1).height // 2))
                 rgba.alpha_composite(lay, (540 - lay.width // 2, y - lay.height // 2))
                 im = rgba.convert('RGB')
         im.save(f'{OUT}/{k:05d}.png', compress_level=1)
