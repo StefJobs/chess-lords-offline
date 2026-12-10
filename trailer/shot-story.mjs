@@ -25,10 +25,15 @@ if (which === 'map') {
   const path = { from: [262, 330, 2.9], to: [100, 150, 3.25] };   // du Clan Onishima vers Esperia
   // ancres des noms/drapeaux relevées en vue d'ensemble ; pendant le glissement, ceux dont le royaume est hors champ
   // sont masqués (sinon le jeu les garde collés au bord de l'écran)
-  await ev(`(() => { window.__yMin = 96 / 2 + 100; return true; })()`);   // borne haute du jeu : BANNER_MINI.h / 2 + 100
-  await ev(`(() => { const sc = ${M}; const v = sc.map.viewport; window.__anchors = sc.labels.map((l) => { const m = v.toMap(l.root.x, l.root.y + 30); return [m.x, m.y]; }); return true; })()`);
-  // le jeu plaque contre un bord de l'écran les noms des royaumes hors champ : ceux-là sont masqués pendant le glissement
-  const place = (x, y, s) => ev(`(() => { const sc = ${M}; const v = sc.map.viewport; v.scale = ${s}; v.center(${x}, ${y}); sc.map.apply(); sc.placeLabels(); const H = sc.labels[0].root.scene.sys.game.config.height; const yMax = Math.round(1280 - 90); sc.labels.forEach((l) => { const half = (l.root.getData?.('w') ?? 120) / 2 + 10; const xs = [Math.round(half), Math.round(720 - half)]; const atEdge = l.root.x <= xs[0] + 1 || l.root.x >= xs[1] - 1 || l.root.y >= yMax - 1 || l.root.y <= window.__yMin + 1; l.root.setVisible(!atEdge); }); return true; })()`);
+  // ancre exacte de chaque nom sur la carte : on centre la vue sur le royaume (nom non plaqué) et on relit sa position
+  await ev(`(() => { const sc = ${M}; const v = sc.map.viewport; const s0 = v.scale;
+    v.scale = 1.2; v.center(200, 300); sc.map.apply(); sc.placeLabels();
+    const rough = sc.labels.map((l) => v.toMap(l.root.x, l.root.y + 30));
+    window.__anchors = sc.labels.map((l, i) => { v.scale = 3.25; v.center(rough[i].x, rough[i].y); sc.map.apply(); sc.placeLabels(); const m = v.toMap(l.root.x, l.root.y + 30); return [m.x, m.y]; });
+    v.scale = s0; return JSON.stringify(window.__anchors.map((a) => a.map(Math.round))); })()`).then((r) => console.log('ancres', r));
+  // les noms et bannières restent accrochés à leur royaume et sortent du cadre avec la carte
+  // (le jeu, lui, les plaque contre le bord de l'écran : pendant un glissement ils semblent suivre la caméra)
+  const place = (x, y, s) => ev(`(() => { const sc = ${M}; const v = sc.map.viewport; v.scale = ${s}; v.center(${x}, ${y}); sc.map.apply(); sc.placeLabels(); sc.labels.forEach((l, i) => { const a = window.__anchors[i]; const p = v.toScreen(a[0], a[1]); l.root.setPosition(Math.round(p.x), Math.round(p.y - 30)); l.root.setVisible(true); }); return true; })()`);
   await place(...path.from);
   await pump(200);
   await S.startClip('map');
