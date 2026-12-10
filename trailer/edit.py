@@ -10,7 +10,8 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 FPS = 30
 DUR = 37.2275
 NF = int(round(DUR * FPS))  # 1117
-OUT = '/home/claude/trailer/out'
+LANG = os.environ.get('TRAILER_LANG', 'en')   # en | fr
+OUT = '/home/claude/trailer/out' + ('' if LANG == 'en' else '_' + LANG)
 CL = '/home/claude/trailer/clips'
 FONT = '/home/claude/chess-lords-offline/fonts/IMFellEnglishSC.woff'
 BAR = 2.184
@@ -46,6 +47,19 @@ TEXTS = [
     ('ONLINE MULTIPLAYER', 20.40, 21.85, 300),
     ('EPIC BOSS BATTLES', 22.05, 26.75, 1455),
 ]
+# version française : mêmes temps, mêmes places
+TEXTS_FR = {
+    'DARK FANTASY\nCHESS RPG': "RPG D'ÉCHECS\nDARK FANTASY",
+    'STORY MODE': 'MODE HISTOIRE',
+    'MAGICAL POWERS': 'POUVOIRS MAGIQUES',
+    '6 UNIQUE FACTIONS': '6 FACTIONS UNIQUES',
+    'ONLINE MULTIPLAYER': 'MULTIJOUEUR\nEN LIGNE',
+    'EPIC BOSS BATTLES': 'COMBATS DE BOSS\nÉPIQUES',
+}
+BETA_TEXT = {'en': 'PRIVATE BETA', 'fr': 'BÊTA PRIVÉE'}[LANG]
+if LANG == 'fr':
+    TEXTS = [(TEXTS_FR[t], a, b, y) for (t, a, b, y) in TEXTS]
+
 DARK_FROM, DARK_TO = 32.30, 33.388  # Baphomet entièrement déployé → bref passage au noir
 BETA_AT = 35.485                    # PRIVATE BETA sur la frappe finale
 
@@ -155,7 +169,7 @@ def final_frame(beta=True):
     bg_rgba = bg.convert('RGBA')
     if not beta:
         return bg_rgba.convert('RGB')
-    t = text_layer('PRIVATE BETA', 7)
+    t = text_layer(BETA_TEXT, 7)
     bg_rgba.alpha_composite(t, (540 - t.width // 2, y0 + 1080 + 70 - t.height // 2))
     return bg_rgba.convert('RGB')
 
@@ -209,7 +223,8 @@ def main():
                 rgba.alpha_composite(lay, (540 - lay.width // 2, y - lay.height // 2))
                 im = rgba.convert('RGB')
         im.save(f'{OUT}/{k:05d}.png', compress_level=1)
-    json.dump({'plan': plan, 'edl': edl}, open('/home/claude/trailer/edl.json', 'w'))
+    if LANG == 'en':
+        json.dump({'plan': plan, 'edl': edl}, open('/home/claude/trailer/edl.json', 'w'))
     print('images', NF)
 
 
