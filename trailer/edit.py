@@ -23,7 +23,7 @@ def f(t):
 # (début dans le trailer en s, plan, image de départ du plan) — chaque plan court jusqu'au suivant
 B = BAR / 4   # un temps (0,546 s)
 SEGMENTS = [
-    (0.000, 'intro', 34),              # Faucon (en bas) contre Onishima (en face) : la Dame d'Onishima prend la Dame blanche, éclair (img 178) juste avant 4,866
+    (0.000, 'intro', 83),              # Faucon (en bas) contre Onishima (en face) : la Dame d'Onishima prend la Dame blanche ; éclair (img 178) sur le temps 3,18, la Dame rouge se pose en d4 (img 224) avant 4,866
     (4.866, 'map', 22),                # carte du monde : glissement du Clan Onishima vers Esperia
     (6.553, 'esperia', 2),             # Esperia, salle du trône : Eustach
     (D + 0 * B, 'swap', 34),           # DROP : Permutation d'élite (Haschachin, en bas)
