@@ -28,9 +28,10 @@ SEGMENTS = [
     (D + 1 * BAR, 'pact', 43),         # Pacte sanglant (Sombrelames)
     (D + 2 * BAR, 'divine', 41),       # Intervention divine (Faucon)
     (D + 3 * BAR, 'fees', 30),         # Alliance Sylvestre contre la Cour des Fées
-    (D + 4 * BAR, 'genie', 65),        # le Génie de la lampe (Haschachin) : duel, poing, éclair (img 171)
-    (D + 6 * BAR, 'online', 28),       # multijoueur en ligne : d4, puis Fb4+ échec
-    (D + 7 * BAR, 'ignir', 57),        # Ignir : préparation, souffle ; 1re explosion (img 117) sur l'accent 26,67
+    (D + 4 * BAR, 'genie', 33),        # le Génie (Dame Haschachin) prend un pion : éclair, MAIN GÉANTE, secousse (img 66)
+    (D + 5 * BAR, 'online', 28),       # multijoueur en ligne : d4, puis Fb4+ échec
+    (D + 6 * BAR, 'ignir', 52),        # Ignir : cases visées, il se cabre, souffle ; 1re explosion (img 117) sur 24,65
+    (D + 7.5 * BAR, 'lich', 22),       # Ézéchiel, le Roi-Liche : invocation (img 50) sur l'accent 26,67
     (29.020, 'sombre', 0),             # Balthazar, Pandémonium
     (31.204, 'baph', 1),               # apparition de Baphomet (vraie animation APPEAR), puis assombrissement
     (35.485, 'final', 0),              # illustration finale + PRIVATE BETA
@@ -41,9 +42,9 @@ TEXTS = [
     ('DARK FANTASY\nCHESS RPG', 0.45, 4.70, 320),
     ('STORY MODE', 5.00, 9.25, 300),
     ('MAGICAL POWERS', 9.50, 15.80, 300),
-    ('6 UNIQUE FACTIONS', 16.05, 22.35, 300),
-    ('ONLINE MULTIPLAYER', 22.60, 24.55, 300),
-    ('EPIC BOSS BATTLES', 24.80, 28.90, 1455),
+    ('6 UNIQUE FACTIONS', 16.05, 20.20, 300),
+    ('ONLINE MULTIPLAYER', 20.40, 22.38, 300),
+    ('EPIC BOSS BATTLES', 22.62, 28.90, 1455),
 ]
 DARK_FROM, DARK_TO = 33.55, 35.40   # Baphomet entièrement déployé → noir
 
