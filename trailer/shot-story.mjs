@@ -25,8 +25,10 @@ if (which === 'map') {
   const path = { from: [262, 330, 2.9], to: [100, 150, 3.25] };   // du Clan Onishima vers Esperia
   // ancres des noms/drapeaux relevées en vue d'ensemble ; pendant le glissement, ceux dont le royaume est hors champ
   // sont masqués (sinon le jeu les garde collés au bord de l'écran)
+  await ev(`(() => { window.__yMin = 96 / 2 + 100; return true; })()`);   // borne haute du jeu : BANNER_MINI.h / 2 + 100
   await ev(`(() => { const sc = ${M}; const v = sc.map.viewport; window.__anchors = sc.labels.map((l) => { const m = v.toMap(l.root.x, l.root.y + 30); return [m.x, m.y]; }); return true; })()`);
-  const place = (x, y, s) => ev(`(() => { const sc = ${M}; const v = sc.map.viewport; v.scale = ${s}; v.center(${x}, ${y}); sc.map.apply(); sc.placeLabels(); sc.labels.forEach((l, i) => { const a = window.__anchors[i]; const p = v.toScreen(a[0], a[1]); l.root.setVisible(p.x > 20 && p.x < 700 && p.y > 140 && p.y < 1220); }); return true; })()`);
+  // le jeu plaque contre un bord de l'écran les noms des royaumes hors champ : ceux-là sont masqués pendant le glissement
+  const place = (x, y, s) => ev(`(() => { const sc = ${M}; const v = sc.map.viewport; v.scale = ${s}; v.center(${x}, ${y}); sc.map.apply(); sc.placeLabels(); const H = sc.labels[0].root.scene.sys.game.config.height; const yMax = Math.round(1280 - 90); sc.labels.forEach((l) => { const half = (l.root.getData?.('w') ?? 120) / 2 + 10; const xs = [Math.round(half), Math.round(720 - half)]; const atEdge = l.root.x <= xs[0] + 1 || l.root.x >= xs[1] - 1 || l.root.y >= yMax - 1 || l.root.y <= window.__yMin + 1; l.root.setVisible(!atEdge); }); return true; })()`);
   await place(...path.from);
   await pump(200);
   await S.startClip('map');
