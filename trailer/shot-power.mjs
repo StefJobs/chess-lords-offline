@@ -20,6 +20,7 @@ await ev(`(${GS}.startPrep = () => {}, true)`);
 await ev(`(${G}.scene.getScenes(true)[0].scene.start('game', { factions: ${JSON.stringify(CFG.factions)}, variant: 'powers' }), true)`);
 await until(`${G}.scene.isActive('game') && !!${GS}.gsm && !!${GS}.powers`, 120000, 'partie');
 await ev(`(() => { const g = ${GS}; g.gsm.rules.reset(${JSON.stringify(CFG.fen)}); g.powers.endPrep(); g.powers.setHand('${CFG.color}', ${JSON.stringify(CFG.hand)}); ${CFG.lost ? `const st = g.powers.exportState(); st.lost['${CFG.color}'] = ${JSON.stringify(CFG.lost)}; g.powers.adopt(g.powers.fen(), st);` : ''} g.gsm.refresh(); return true; })()`);
+if (CFG.color === 'b') { await pump(3500); await ev(`(${GS}.flip(), ${GS}.gsm.refresh(), true)`); }   // après le déploiement des armées   // le camp qui lance le sort est en bas (côté joueur)
 await pump(3200);
 console.log('options', await ev(`JSON.stringify(${GS}.powers.options('${CFG.color}', 0).slice(0, 6).map((o) => o.picks))`), await ev(`JSON.stringify(${GS}.powers.availability('${CFG.color}', 0))`));
 const picks = CFG.picks ?? (await ev(`${GS}.powers.options('${CFG.color}', 0)[0].picks`));

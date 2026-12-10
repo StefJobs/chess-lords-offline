@@ -23,7 +23,10 @@ if (which === 'map') {
   await pump(1500);
   const M = `${G}.scene.getScene('world-map')`;
   const path = { from: [262, 330, 2.9], to: [100, 150, 3.25] };   // du Clan Onishima vers Esperia
-  const place = (x, y, s) => ev(`(() => { const sc = ${M}; const v = sc.map.viewport; v.scale = ${s}; v.center(${x}, ${y}); sc.map.apply(); sc.placeLabels(); return true; })()`);
+  // ancres des noms/drapeaux relevées en vue d'ensemble ; pendant le glissement, ceux dont le royaume est hors champ
+  // sont masqués (sinon le jeu les garde collés au bord de l'écran)
+  await ev(`(() => { const sc = ${M}; const v = sc.map.viewport; window.__anchors = sc.labels.map((l) => { const m = v.toMap(l.root.x, l.root.y + 30); return [m.x, m.y]; }); return true; })()`);
+  const place = (x, y, s) => ev(`(() => { const sc = ${M}; const v = sc.map.viewport; v.scale = ${s}; v.center(${x}, ${y}); sc.map.apply(); sc.placeLabels(); sc.labels.forEach((l, i) => { const a = window.__anchors[i]; const p = v.toScreen(a[0], a[1]); l.root.setVisible(p.x > 20 && p.x < 700 && p.y > 140 && p.y < 1220); }); return true; })()`);
   await place(...path.from);
   await pump(200);
   await S.startClip('map');

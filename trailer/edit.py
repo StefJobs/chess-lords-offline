@@ -20,20 +20,21 @@ def f(t):
     return int(round(t * FPS))
 
 # (début dans le trailer en s, plan, image de départ du plan) — chaque plan court jusqu'au suivant
+B = BAR / 4   # un temps (0,546 s)
 SEGMENTS = [
-    (0.000, 'intro', 66),              # la Dame d'Onishima avance puis prend : éclair (img 210) juste avant 4,866
+    (0.000, 'intro', 34),              # Onishima (en bas) contre le Faucon : la Dame d'Onishima prend la Dame blanche, éclair (img 178) juste avant 4,866
     (4.866, 'map', 22),                # carte du monde : glissement du Clan Onishima vers Esperia
     (6.553, 'esperia', 2),             # Esperia, salle du trône : Eustach
-    (D + 0 * BAR, 'swap', 34),         # DROP : Permutation d'élite (Haschachin)
-    (D + 1 * BAR, 'pact', 43),         # Pacte sanglant (Sombrelames)
-    (D + 2 * BAR, 'divine', 41),       # Intervention divine (Faucon)
-    (D + 3 * BAR, 'fees', 30),         # Alliance Sylvestre contre la Cour des Fées
-    (D + 4 * BAR, 'genie', 33),        # le Génie (Dame Haschachin) prend un pion : éclair, MAIN GÉANTE, secousse (img 66)
-    (D + 5 * BAR, 'online', 28),       # multijoueur en ligne : d4, puis Fb4+ échec
-    (D + 6 * BAR, 'ignir', 52),        # Ignir : cases visées, il se cabre, souffle ; 1re explosion (img 117) sur 24,65
-    (D + 7.5 * BAR, 'lich', 22),       # Ézéchiel, le Roi-Liche : invocation (img 50) sur l'accent 26,67
-    (29.020, 'sombre', 0),             # Balthazar, Pandémonium
-    (31.204, 'baph', 1),               # apparition de Baphomet (vraie animation APPEAR), puis assombrissement
+    (D + 0 * B, 'swap', 34),           # DROP : Permutation d'élite (Haschachin, en bas)
+    (D + 4 * B, 'pact', 40),           # Pacte sanglant (Sombrelames, en bas)
+    (D + 7 * B, 'divine', 41),         # Intervention divine (Faucon, en bas)
+    (D + 10 * B, 'a01', 28),           # L'épreuve des Gnomes (A01) : une Reine des Fées avance, un Gnome la frappe
+    (D + 14 * B, 'genie', 33),         # le Génie (Dame Haschachin) prend un pion : éclair, MAIN GÉANTE, secousse
+    (D + 18 * B, 'online', 42),        # multijoueur en ligne : Fb4+ échec
+    (D + 21 * B, 'ignir', 52),         # Ignir : cases visées, il se cabre, souffle ; 1re explosion (img 117) sur un temps (23,01)
+    (D + 27 * B, 'lich', 34),          # Ézéchiel, le Roi-Liche : invocation (img 50) sur la mesure 24,65
+    (26.836, 'sombre', 3),             # la musique se calme : Balthazar, Pandémonium
+    (28.474, 'baph', 1),               # apparition de Baphomet (vraie animation APPEAR), puis assombrissement
     (35.485, 'final', 0),              # illustration finale + PRIVATE BETA
 ]
 
@@ -41,12 +42,12 @@ SEGMENTS = [
 TEXTS = [
     ('DARK FANTASY\nCHESS RPG', 0.45, 4.70, 320),
     ('STORY MODE', 5.00, 9.25, 300),
-    ('MAGICAL POWERS', 9.50, 15.80, 300),
-    ('6 UNIQUE FACTIONS', 16.05, 20.20, 300),
-    ('ONLINE MULTIPLAYER', 20.40, 22.38, 300),
-    ('EPIC BOSS BATTLES', 22.62, 28.90, 1455),
+    ('MAGICAL POWERS', 9.50, 14.70, 300),
+    ('6 UNIQUE FACTIONS', 14.95, 19.10, 300),
+    ('ONLINE MULTIPLAYER', 19.30, 20.75, 300),
+    ('EPIC BOSS BATTLES', 20.95, 26.75, 1455),
 ]
-DARK_FROM, DARK_TO = 33.55, 35.40   # Baphomet entièrement déployé → noir
+DARK_FROM, DARK_TO = 33.20, 35.40   # Baphomet entièrement déployé → noir
 
 GOLD = (236, 198, 112)
 INK = (20, 10, 4)
