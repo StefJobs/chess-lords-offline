@@ -33,6 +33,9 @@ INTRO_MAP = (_frames(8, 30) + _frames(31, 78, 2) + _frames(79, 114, 2) + _frames
              + _frames(126, 177, 2) + _frames(178, 185) + _frames(186, 195, 2) + _frames(196, 226))
 
 
+GENIE_MAP = _frames(39, 78) + _frames(79, 131, 2)
+
+
 SEGMENTS = [
     (0.000, 'intro', INTRO_MAP),       # plateau normal (0,27 s), zoom, face-à-face, rayon et éventail en accéléré ×2, éclair (img 178 à 3,40), Dame blanche renversée, retour au plateau, Dame rouge posée en d4 (img 226)
     (4.866, 'map', 22),                # carte du monde : glissement du Clan Onishima vers Esperia
@@ -41,7 +44,7 @@ SEGMENTS = [
     (D + 4 * B, 'pact', 40),           # Pacte sanglant (Sombrelames, en bas)
     (D + 7 * B, 'divine', 41),         # Intervention divine (Faucon, en bas)
     (D + 10 * B, 'a01', 36),           # L'épreuve des Gnomes (A01) : 6 temps, jusqu'à la Reine des Fées dissoute (img 126) et le retour au plateau
-    (D + 16 * B, 'genie', 33),         # le Génie (Dame Haschachin) prend un pion : éclair, MAIN GÉANTE, secousse
+    (D + 16 * B, 'genie', GENIE_MAP),  # le Génie (Dame Haschachin, colonne c) prend un pion : éclair, MAIN GÉANTE, puis il se pose en c7 (envol en accéléré ×2)
     (D + 20 * B, 'online', 42),        # multijoueur en ligne : Fb4+ échec
     (D + 23 * B, 'ignir', 84),         # Ignir : cases visées, il se cabre, souffle ; 1re explosion (img 117) sur un temps (23,01)
     (D + 27 * B, 'lich', 34),          # Ézéchiel, le Roi-Liche : invocation (img 50) sur la mesure 24,65

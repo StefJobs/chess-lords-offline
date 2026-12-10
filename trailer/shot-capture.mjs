@@ -7,7 +7,7 @@ const CFG = {
   // Alliance Sylvestre, L'épreuve des Gnomes (A01) : seize Gnomes contre les trois Reines des Fées
   a01: { launch: { campaign: 'sylvestre', mission: 'A01' }, fen: null, pre: [['e2', 'e4']], moves: [['d8', 'd5'], ['e4', 'd5']] },
   // Haschachin, palais : le Génie de la lampe (Dame) entre en jeu et prend
-  genie: { launch: { campaign: 'haschachin', mission: 'M05' }, fen: 'r1b1kb1r/pppp1ppp/2n5/4p2q/4P3/2N2Q2/PPPP1PPP/R1B1KBNR w KQkq - 0 1', moves: [['f3', 'f7']] },
+  genie: { launch: { campaign: 'haschachin', mission: 'M05' }, fen: 'r1b1kb1r/pppp1ppp/5n2/4p2q/4P3/2Q2N2/PPPP1PPP/RNB1KB1R w KQkq - 0 1', moves: [['c3', 'c7']] },   // côté gauche, pour varier
 }[name];
 const S = await openStudio({ port });
 const H = helpers(S);
