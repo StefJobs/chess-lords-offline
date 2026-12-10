@@ -28,13 +28,13 @@ SEGMENTS = [
     (D + 0 * B, 'swap', 34),           # DROP : Permutation d'élite (Haschachin, en bas)
     (D + 4 * B, 'pact', 40),           # Pacte sanglant (Sombrelames, en bas)
     (D + 7 * B, 'divine', 41),         # Intervention divine (Faucon, en bas)
-    (D + 10 * B, 'a01', 28),           # L'épreuve des Gnomes (A01) : une Reine des Fées avance, un Gnome la frappe
-    (D + 14 * B, 'genie', 33),         # le Génie (Dame Haschachin) prend un pion : éclair, MAIN GÉANTE, secousse
-    (D + 18 * B, 'online', 42),        # multijoueur en ligne : Fb4+ échec
-    (D + 21 * B, 'ignir', 52),         # Ignir : cases visées, il se cabre, souffle ; 1re explosion (img 117) sur un temps (23,01)
+    (D + 10 * B, 'a01', 36),           # L'épreuve des Gnomes (A01) : 6 temps, jusqu'à la Reine des Fées dissoute (img 126) et le retour au plateau
+    (D + 16 * B, 'genie', 33),         # le Génie (Dame Haschachin) prend un pion : éclair, MAIN GÉANTE, secousse
+    (D + 20 * B, 'online', 42),        # multijoueur en ligne : Fb4+ échec
+    (D + 23 * B, 'ignir', 84),         # Ignir : cases visées, il se cabre, souffle ; 1re explosion (img 117) sur un temps (23,01)
     (D + 27 * B, 'lich', 34),          # Ézéchiel, le Roi-Liche : invocation (img 50) sur la mesure 24,65
     (26.836, 'baph', 1),               # début des cloches : poussière, apparition de Baphomet (vraie animation APPEAR), puis assombrissement
-    (35.485, 'final', 0),              # illustration finale + PRIVATE BETA
+    (33.388, 'final', 0),              # illustration finale sur la mesure 33,39 ; PRIVATE BETA sur la frappe finale 35,485
 ]
 
 # textes : (texte, début, fin, centre y en px finaux)
@@ -42,11 +42,12 @@ TEXTS = [
     ('DARK FANTASY\nCHESS RPG', 0.45, 4.70, 320),
     ('STORY MODE', 5.00, 9.25, 300),
     ('MAGICAL POWERS', 9.50, 14.70, 300),
-    ('6 UNIQUE FACTIONS', 14.95, 19.10, 300),
-    ('ONLINE MULTIPLAYER', 19.30, 20.75, 300),
-    ('EPIC BOSS BATTLES', 20.95, 26.75, 1455),
+    ('6 UNIQUE FACTIONS', 14.95, 20.15, 300),
+    ('ONLINE MULTIPLAYER', 20.40, 21.85, 300),
+    ('EPIC BOSS BATTLES', 22.05, 26.75, 1455),
 ]
-DARK_FROM, DARK_TO = 32.40, 35.40   # Baphomet entièrement déployé → noir
+DARK_FROM, DARK_TO = 32.30, 33.388  # Baphomet entièrement déployé → bref passage au noir
+BETA_AT = 35.485                    # PRIVATE BETA sur la frappe finale
 
 GOLD = (236, 198, 112)
 INK = (20, 10, 4)
@@ -117,13 +118,15 @@ def _line(s, size, maxw):
     return lay
 
 
-def final_frame():
+def final_frame(beta=True):
     bg = Image.new('RGB', (1080, 1920), (0, 0, 0))
     art = Image.open('/mnt/user-data/uploads/cf8416f4-image.png').convert('RGB').resize((1080, 1080), Image.LANCZOS)
     y0 = 360
     bg.paste(art, (0, y0))
-    t = text_layer('PRIVATE BETA', 7)
     bg_rgba = bg.convert('RGBA')
+    if not beta:
+        return bg_rgba.convert('RGB')
+    t = text_layer('PRIVATE BETA', 7)
     bg_rgba.alpha_composite(t, (540 - t.width // 2, y0 + 1080 + 70 - t.height // 2))
     return bg_rgba.convert('RGB')
 
@@ -138,16 +141,22 @@ def main():
         a, b = f(t0), f(t1)
         plan.append((a, b, clip, s0))
     fin = final_frame()
+    art = final_frame(False)
     edl = []
     for k in range(NF):
         seg = next(p for p in plan if p[0] <= k < p[1])
         a, b, clip, s0 = seg
         if clip == 'final':
-            im = fin.copy()
-            # apparition sur la frappe : 3 images depuis le noir
             n = k - a
-            if n < 3:
-                im = Image.blend(Image.new('RGB', im.size), im, (n + 1) / 4)
+            nb = k - f(BETA_AT)
+            if nb < 0:
+                im = art.copy()
+            elif nb < 4:
+                im = Image.blend(art, fin, (nb + 1) / 5)   # PRIVATE BETA sur la frappe
+            else:
+                im = fin.copy()
+            if n < 10:   # l'illustration sort du noir en 1/3 s
+                im = Image.blend(Image.new('RGB', im.size), im, (n + 1) / 11)
             edl.append((k, 'final', n))
         else:
             src = min(s0 + (k - a), frames_of(clip) - 1)
