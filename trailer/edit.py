@@ -22,7 +22,7 @@ def f(t):
 # (début dans le trailer en s, plan, image de départ du plan) — chaque plan court jusqu'au suivant
 B = BAR / 4   # un temps (0,546 s)
 SEGMENTS = [
-    (0.000, 'intro', 34),              # Onishima (en bas) contre le Faucon : la Dame d'Onishima prend la Dame blanche, éclair (img 178) juste avant 4,866
+    (0.000, 'intro', 34),              # Faucon (en bas) contre Onishima (en face) : la Dame d'Onishima prend la Dame blanche, éclair (img 178) juste avant 4,866
     (4.866, 'map', 22),                # carte du monde : glissement du Clan Onishima vers Esperia
     (6.553, 'esperia', 2),             # Esperia, salle du trône : Eustach
     (D + 0 * B, 'swap', 34),           # DROP : Permutation d'élite (Haschachin, en bas)
@@ -33,8 +33,7 @@ SEGMENTS = [
     (D + 18 * B, 'online', 42),        # multijoueur en ligne : Fb4+ échec
     (D + 21 * B, 'ignir', 52),         # Ignir : cases visées, il se cabre, souffle ; 1re explosion (img 117) sur un temps (23,01)
     (D + 27 * B, 'lich', 34),          # Ézéchiel, le Roi-Liche : invocation (img 50) sur la mesure 24,65
-    (26.836, 'sombre', 3),             # la musique se calme : Balthazar, Pandémonium
-    (28.474, 'baph', 1),               # apparition de Baphomet (vraie animation APPEAR), puis assombrissement
+    (26.836, 'baph', 1),               # début des cloches : poussière, apparition de Baphomet (vraie animation APPEAR), puis assombrissement
     (35.485, 'final', 0),              # illustration finale + PRIVATE BETA
 ]
 
@@ -47,7 +46,7 @@ TEXTS = [
     ('ONLINE MULTIPLAYER', 19.30, 20.75, 300),
     ('EPIC BOSS BATTLES', 20.95, 26.75, 1455),
 ]
-DARK_FROM, DARK_TO = 33.20, 35.40   # Baphomet entièrement déployé → noir
+DARK_FROM, DARK_TO = 32.40, 35.40   # Baphomet entièrement déployé → noir
 
 GOLD = (236, 198, 112)
 INK = (20, 10, 4)
