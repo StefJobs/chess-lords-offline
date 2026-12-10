@@ -8,6 +8,18 @@ const events = [];
 for (const [a, b, clip, s0] of plan) {
   if (clip === 'final') continue;
   const meta = JSON.parse(readFileSync(`/home/claude/trailer/clips/${clip}/clip.json`, 'utf8'));
+  if (Array.isArray(s0)) {
+    // plan remonté image par image : chaque son suit l'image qui le porte ; ceux des passages sautés sont omis
+    for (const s of meta.sounds) {
+      const fr = (s.t / 1000) * FPS;
+      const i = s0.findIndex((m) => m >= Math.floor(fr));
+      if (i < 0) continue;
+      if (i === 0 && (s0[0] - fr) / FPS > 0.12) continue;
+      if (i > 0 && s0[i] - fr > 2.5) continue;
+      events.push({ time: (a + i) / FPS + (i === 0 ? 0 : Math.max(0, fr - s0[i]) / FPS), kind: s.kind, a: s.a, clip });
+    }
+    continue;
+  }
   const from = s0 / FPS, to = from + (b - a) / FPS;
   for (const s of meta.sounds) {
     const t = s.t / 1000;

@@ -22,8 +22,19 @@ def f(t):
 
 # (début dans le trailer en s, plan, image de départ du plan) — chaque plan court jusqu'au suivant
 B = BAR / 4   # un temps (0,546 s)
+def _frames(a, b, step=1):
+    return list(range(a, b + 1, step))
+
+
+# Intro : tout le coup de la Dame d'Onishima tient dans les 146 images avant la carte (4,866 s).
+# Plateau normal un court instant (8→15), zoom, puis les passages lents en accéléré ×2 :
+# face-à-face (31→78), rayon (79→114), éventail (126→177), Dame blanche à terre (186→195).
+INTRO_MAP = (_frames(8, 30) + _frames(31, 78, 2) + _frames(79, 114, 2) + _frames(115, 125)
+             + _frames(126, 177, 2) + _frames(178, 185) + _frames(186, 195, 2) + _frames(196, 226))
+
+
 SEGMENTS = [
-    (0.000, 'intro', 83),              # Faucon (en bas) contre Onishima (en face) : la Dame d'Onishima prend la Dame blanche ; éclair (img 178) sur le temps 3,18, la Dame rouge se pose en d4 (img 224) avant 4,866
+    (0.000, 'intro', INTRO_MAP),       # plateau normal (0,27 s), zoom, face-à-face, rayon et éventail en accéléré ×2, éclair (img 178 à 3,40), Dame blanche renversée, retour au plateau, Dame rouge posée en d4 (img 226)
     (4.866, 'map', 22),                # carte du monde : glissement du Clan Onishima vers Esperia
     (6.553, 'esperia', 2),             # Esperia, salle du trône : Eustach
     (D + 0 * B, 'swap', 34),           # DROP : Permutation d'élite (Haschachin, en bas)
@@ -202,7 +213,7 @@ def main():
                 im = Image.blend(Image.new('RGB', im.size), im, (n + 1) / 11)
             edl.append((k, 'final', n))
         else:
-            src = min(s0 + (k - a), frames_of(clip) - 1)
+            src = s0[min(k - a, len(s0) - 1)] if isinstance(s0, list) else min(s0 + (k - a), frames_of(clip) - 1)
             im = upscale(Image.open(f'{CL}/{clip}/{src:05d}.png').convert('RGB'))
             edl.append((k, clip, src))
         t = k / FPS
