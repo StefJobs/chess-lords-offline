@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Chess Lords — Administration de la bêta</title>
+<link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet" />
+<style>
+  /* Administration privée de la bêta (V14.37). Aucune donnée ni clé dans cette page : tout passe par
+     l'API du serveur, protégée par la clé d'administration (vérifiée côté serveur, essais limités). */
+  :root { --bg: #0c0608; --panel: #160c10; --line: #4a2416; --gold: #e4c070; --text: #e8d8b8; --dim: #9a8a7a; --red: #c03040; --green: #7cc06a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: radial-gradient(ellipse at 50% 0%, #2a1418, var(--bg) 60%) fixed; color: var(--text); font: 15px/1.4 'Pixelify Sans', system-ui, sans-serif; }
+  header { padding: 18px 16px 8px; text-align: center; }
+  h1 { font: 40px/1 'Pirata One', serif; color: var(--gold); margin: 0; text-shadow: 0 3px 0 #3a1a08; }
+  .sub { color: var(--red); letter-spacing: 3px; text-transform: uppercase; font-size: 13px; }
+  main { max-width: 1280px; margin: 0 auto; padding: 8px 12px 60px; }
+  .box { background: var(--panel); border: 2px solid #8a5a2c; box-shadow: 0 0 0 2px #1a0e08, 0 0 0 4px var(--line); padding: 16px; margin: 14px 0; }
+  input, select, button, textarea { font: inherit; color: var(--text); background: #07040a; border: 2px solid #6a4626; padding: 8px 10px; border-radius: 0; }
+  button { cursor: pointer; background: linear-gradient(#f0d090, #b8843a); color: #1a0e08; font-weight: 600; border-color: #4a2c10; }
+  button.alt { background: #241418; color: var(--text); border-color: #6a4626; font-weight: 400; }
+  button.danger { background: #3a0e14; color: #ffb4a4; border-color: #8a2a2e; font-weight: 400; }
+  button:disabled { opacity: 0.5; }
+  nav { display: flex; gap: 8px; justify-content: center; margin: 10px 0; flex-wrap: wrap; }
+  nav button.on { outline: 2px solid var(--gold); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { border-bottom: 1px solid #2e1a14; padding: 6px 6px; text-align: left; vertical-align: top; }
+  th { color: var(--gold); font-weight: 600; position: sticky; top: 0; background: var(--panel); }
+  tr.off td { opacity: 0.45; }
+  .scroll { overflow-x: auto; }
+  .code { font: 600 22px monospace; letter-spacing: 2px; color: var(--gold); background: #07040a; border: 2px dashed #8a5a2c; padding: 10px 14px; display: inline-block; user-select: all; }
+  .err { color: #f08070; min-height: 18px; }
+  .ok { color: var(--green); }
+  .pill { display: inline-block; padding: 1px 8px; border: 1px solid; font-size: 12px; }
+  .new { color: #f0c050; } .progress { color: #8fb6dc; } .fixed { color: var(--green); }
+  pre { white-space: pre-wrap; word-break: break-word; background: #07040a; padding: 8px; font-size: 12px; max-height: 280px; overflow: auto; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .muted { color: var(--dim); }
+  details summary { cursor: pointer; color: var(--gold); }
+  .bar { height: 6px; background: #2e1a14; width: 90px; display: inline-block; vertical-align: middle; }
+  .bar i { display: block; height: 100%; background: var(--gold); }
+</style>
+</head>
+<body>
+<header><h1>Chess Lords</h1><div class="sub">Administration de la bêta privée</div></header>
+<main>
+  <section id="login" class="box">
+    <p>Clé d'administration :</p>
+    <div class="row"><input id="key" type="password" autocomplete="off" style="flex:1;min-width:260px" placeholder="ADM-…" /><button id="enter">Entrer</button></div>
+    <p class="err" id="lerr"></p>
+    <p class="muted">La clé reste dans cet onglet seulement (effacée à sa fermeture).</p>
+  </section>
+  <section id="app" hidden>
+    <nav>
+      <button data-tab="testers" class="on">Bêta-testeurs</button>
+      <button data-tab="missions" class="alt">Missions</button>
+      <button data-tab="reports" class="alt">Signalements</button>
+      <button id="refresh" class="alt">Actualiser</button>
+      <button id="quit" class="alt">Fermer la session</button>
+    </nav>
+    <div id="tab-testers">
+      <div class="box">
+        <b>Nouveau bêta-testeur</b>
+        <div class="row" style="margin-top:8px">
+          <input id="nlabel" placeholder="Note (prénom…, visible par vous seul)" style="flex:1;min-width:220px" maxlength="60" />
+          <select id="nprofile"><option value="classic">Testeur classique</option><option value="advanced">Testeur avancé</option></select>
+          <button id="create">Générer un code</button>
+        </div>
+        <div id="newcode" style="margin-top:12px"></div>
+      </div>
+      <div class="box scroll"><table id="testers"></table></div>
+    </div>
+    <div id="tab-missions" hidden><div class="box scroll"><p class="muted">Toutes les tentatives des bêta-testeurs, de la mission la plus difficile (taux de défaite) à la plus facile.</p><table id="missions"></table></div></div>
+    <div id="tab-reports" hidden><div class="box"><div class="row"><span>Afficher :</span><select id="rfilter"><option value="">tous</option><option value="new">nouveaux</option><option value="progress">en cours</option><option value="fixed">corrigés</option></select></div><div id="reports"></div></div></div>
+  </section>
+</main>
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const KEY = 'chesslords.admin.key';
+  let key = sessionStorage.getItem(KEY) || '';
+  const PROFILE = { classic: 'Classique', advanced: 'Avancé' };
+  const STATUS = { new: 'Nouveau', progress: 'En cours', fixed: 'Corrigé' };
+  const CAMP = { haschachin: 'Haschachin', esperia: 'Esperia', onishima: 'Onishima', sylvestre: 'Sylvestre', morts: 'Morts-vivants' };
+  const date = (t) => (t ? new Date(t).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—');
+  const dur = (ms) => { const m = Math.round((ms || 0) / 60000); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`; };
+
+  async function api(method, path, body) {
+    const res = await fetch(path, { method, headers: { 'content-type': 'application/json', 'x-admin-key': key }, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' });
+    let data = null;
+    try { data = await res.json(); } catch {}
+    if (res.status === 401 || res.status === 429 || res.status === 403) { showLogin(data?.error || 'Accès refusé.'); throw new Error('auth'); }
+    if (!res.ok) throw new Error(data?.error || `Erreur ${res.status}`);
+    return data;
+  }
+
+  function showLogin(msg) {
+    sessionStorage.removeItem(KEY); key = '';
+    $('#app').hidden = true; $('#login').hidden = false; $('#lerr').textContent = msg || '';
+  }
+
+  async function enter() {
+    key = $('#key').value.trim();
+    if (!key) return;
+    try { await api('GET', '/api/admin/testers'); } catch { return; }
+    sessionStorage.setItem(KEY, key); $('#key').value = '';
+    $('#login').hidden = true; $('#app').hidden = false;
+    await load();
+  }
+  $('#enter').onclick = enter;
+  $('#key').addEventListener('keydown', (e) => { if (e.key === 'Enter') enter(); });
+  $('#quit').onclick = () => showLogin('');
+  $('#refresh').onclick = () => load();
+  document.querySelectorAll('nav [data-tab]').forEach((b) => (b.onclick = () => {
+    document.querySelectorAll('nav [data-tab]').forEach((x) => { x.className = x === b ? 'on' : 'alt'; });
+    for (const t of ['testers', 'missions', 'reports']) $(`#tab-${t}`).hidden = t !== b.dataset.tab;
+  }));
+
+  function codeBox(title, who, code) {
+    const link = location.origin + '/';
+    const msg = `Bienvenue dans la bêta privée de Chess Lords !\nLien : ${link}\nTon code personnel : ${code}\n(Ne le partage pas : il donne accès à ton compte.)`;
+    $('#newcode').innerHTML = `<p class="ok">${esc(title)} ${esc(who)}</p><div class="code">${esc(code)}</div>
+      <div class="row" style="margin-top:8px"><button id="copycode" class="alt">Copier le code</button><button id="copymsg" class="alt">Copier le message (lien + code)</button></div>
+      <p class="muted">Ce code n'est affiché qu'une seule fois : le serveur n'en garde qu'une empreinte.</p>`;
+    $('#copycode').onclick = () => navigator.clipboard.writeText(code).then(() => ($('#copycode').textContent = 'Copié ✓'));
+    $('#copymsg').onclick = () => navigator.clipboard.writeText(msg).then(() => ($('#copymsg').textContent = 'Copié ✓'));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  $('#create').onclick = async () => {
+    const r = await api('POST', '/api/admin/testers', { label: $('#nlabel').value, profile: $('#nprofile').value });
+    codeBox('Nouveau code pour', $('#nlabel').value || 'le nouveau testeur', r.code);
+    $('#nlabel').value = '';
+    await load();
+  };
+
+  async function load() {
+    const [{ testers }, { missions }, { reports }] = await Promise.all([api('GET', '/api/admin/testers'), api('GET', '/api/admin/missions'), api('GET', '/api/admin/reports')]);
+    renderTesters(testers); renderMissions(missions); window.__reports = reports; renderReports();
+  }
+
+  function progressCell(p) {
+    return Object.entries(p).map(([c, v]) => `<div>${esc(CAMP[c] || c)} <span class="bar"><i style="width:${v.total ? (100 * v.done) / v.total : 0}%"></i></span> ${v.done}/${v.total}${v.forced ? ` <span class="muted">(+${v.forced} hors progression)</span>` : ''}</div>`).join('');
+  }
+
+  function renderTesters(list) {
+    const t = $('#testers');
+    t.innerHTML = `<tr><th>Testeur</th><th>Profil et droits</th><th>Connexions</th><th>Jeu</th><th>Progression réelle</th><th>Missions</th><th>Multijoueur</th><th>Actions</th></tr>` +
+      list.map((a) => `<tr class="${a.active ? '' : 'off'}" data-id="${a.id}">
+        <td><b>${esc(a.pseudo || '(pas encore connecté)')}</b><br><span class="muted">${esc(a.label)} · code …${esc(a.codeHint)}</span><br>${a.active ? '<span class="pill ok">actif</span>' : '<span class="pill err">désactivé</span>'}</td>
+        <td><select data-act="profile"><option value="classic" ${a.profile === 'classic' ? 'selected' : ''}>Classique</option><option value="advanced" ${a.profile === 'advanced' ? 'selected' : ''}>Avancé (toutes les missions)</option></select><br>
+          <label><input type="checkbox" data-act="dev" ${a.dev ? 'checked' : ''}/> Outils développeur (Studio, WIN RAPIDE)</label></td>
+        <td>1re : ${date(a.firstLogin)}<br>Dernière : ${date(a.lastSeen || a.lastLogin)}<br>${a.sessions} session(s) · ${a.devices} appareil(s)</td>
+        <td>${dur(a.playMs)} de jeu actif</td>
+        <td>${progressCell(a.progress)}</td>
+        <td>${a.attempts} tentative(s)<br>${a.wins} V · ${a.losses} D
+          ${Object.keys(a.missions).length ? `<details><summary>détail</summary><table>${Object.entries(a.missions).map(([k, m]) => `<tr><td>${esc(k)}</td><td>${m.attempts} t.</td><td>${m.wins} V</td><td>${m.losses} D</td>${m.forced ? `<td class="muted">${m.forced} hors prog.</td>` : '<td></td>'}</tr>`).join('')}</table></details>` : ''}</td>
+        <td>${a.online.games} partie(s)<br>${a.online.wins} V · ${a.online.losses} D · ${a.online.draws} N</td>
+        <td><div class="row"><button class="alt" data-act="active">${a.active ? 'Désactiver' : 'Réactiver'}</button>
+          <button class="alt" data-act="code">Remplacer le code</button><button class="danger" data-act="reset">Réinitialiser la progression</button></div></td></tr>`).join('');
+    t.querySelectorAll('tr[data-id]').forEach((tr) => {
+      const id = tr.dataset.id;
+      const a = list.find((x) => x.id === id);
+      tr.querySelector('[data-act=profile]').onchange = (e) => api('POST', `/api/admin/testers/${id}`, { profile: e.target.value }).then(load);
+      tr.querySelector('[data-act=dev]').onchange = (e) => api('POST', `/api/admin/testers/${id}`, { dev: e.target.checked }).then(load);
+      tr.querySelector('[data-act=active]').onclick = () => {
+        if (a.active && !confirm(`Désactiver l'accès de ${a.pseudo || a.label || 'ce testeur'} ? Ses sessions seront fermées immédiatement (sa sauvegarde est conservée).`)) return;
+        api('POST', `/api/admin/testers/${id}`, { active: !a.active }).then(load);
+      };
+      tr.querySelector('[data-act=code]').onclick = async () => {
+        if (!confirm(`Remplacer le code de ${a.pseudo || a.label || 'ce testeur'} ? L'ancien code ne fonctionnera plus et ses appareils devront saisir le nouveau. Sa sauvegarde est conservée.`)) return;
+        const r = await api('POST', `/api/admin/testers/${id}/code`);
+        codeBox('Nouveau code pour', a.pseudo || a.label, r.code);
+        load();
+      };
+      tr.querySelector('[data-act=reset]').onclick = () => {
+        if (!confirm(`Réinitialiser TOUTE la progression de ${a.pseudo || a.label || 'ce testeur'} (campagnes, statistiques) ? Action définitive.`)) return;
+        api('POST', `/api/admin/testers/${id}/reset`).then(load);
+      };
+    });
+  }
+
+  function renderMissions(list) {
+    $('#missions').innerHTML = `<tr><th>Mission</th><th>Campagne</th><th>Joueurs</th><th>Tentatives</th><th>Victoires</th><th>Défaites</th><th>Taux de défaite</th></tr>` +
+      (list.length ? list.map((m) => `<tr><td>${esc(m.mission)} — ${esc(m.name)}</td><td>${esc(m.campaign)}</td><td>${m.players}</td><td>${m.attempts}</td><td>${m.wins}</td><td>${m.losses}</td><td>${Math.round(m.lossRate * 100)} %</td></tr>`).join('') : '<tr><td colspan="7" class="muted">Aucune tentative pour l’instant.</td></tr>');
+  }
+
+  function renderReports() {
+    const f = $('#rfilter').value;
+    const list = (window.__reports || []).filter((r) => !f || r.status === f);
+    $('#reports').innerHTML = list.length ? list.map((r) => `<div class="box" data-id="${r.id}">
+      <div class="row"><b>${esc(r.pseudo || 'inconnu')}</b><span class="muted">${date(r.at)}</span><span class="pill ${r.status}">${STATUS[r.status]}</span>
+        <select data-act="status">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${r.status === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+      <p style="white-space:pre-wrap">${esc(r.text)}</p>
+      <details><summary>Contexte technique</summary><pre>${esc(JSON.stringify(r.context, null, 2))}</pre></details></div>`).join('') : '<p class="muted">Aucun signalement.</p>';
+    $('#reports').querySelectorAll('[data-id]').forEach((el) => {
+      el.querySelector('[data-act=status]').onchange = (e) => api('POST', `/api/admin/reports/${el.dataset.id}`, { status: e.target.value }).then(load);
+    });
+  }
+  $('#rfilter').onchange = renderReports;
+
+  if (key) { $('#login').hidden = true; $('#app').hidden = false; load().catch(() => undefined); }
+})();
+</script>
+</body>
+</html>
