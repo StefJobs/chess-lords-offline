@@ -80,8 +80,6 @@
   const $ = (s) => document.querySelector(s);
   const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const KEY = 'chesslords.admin.key';
-  /** Version hors ligne (GitHub Pages) : instructions jointes au message envoyé aux testeurs. */
-  const OFFLINE = 'https://stefjobs.github.io/chess-lords-offline/';
   let key = sessionStorage.getItem(KEY) || '';
   const PROFILE = { classic: 'Classique', advanced: 'Avancé' };
   const STATUS = { new: 'Nouveau', progress: 'En cours', fixed: 'Corrigé' };
@@ -125,22 +123,20 @@
     const msg = [
       'Bienvenue dans la bêta privée de Chess Lords !',
       '',
-      'EN LIGNE (progression sauvegardée sur ton compte, multijoueur)',
-      `Lien : ${link}`,
+      `Lien du jeu : ${link}`,
       `Ton code personnel : ${code}`,
       '(Ne le partage pas : il donne accès à ton compte.)',
       '',
-      'HORS LIGNE (avion, sans Internet)',
-      `Lien : ${OFFLINE}`,
-      'iPhone :',
-      '1. Ouvre le lien dans Safari.',
-      '2. Bouton Partager (carré avec une flèche) → « Sur l’écran d’accueil ».',
-      '3. Ouvre Chess Lords depuis la nouvelle icône, puis touche « Télécharger » (avec Internet, une seule fois).',
-      'Android : ouvre le lien dans Chrome → menu ⋮ → « Ajouter à l’écran d’accueil », puis ouvre l’icône et touche « Télécharger ».',
-      'Ensuite le jeu fonctionne sans réseau. La progression hors ligne est séparée de ton compte en ligne, et le multijoueur n’y est pas disponible.',
+      'INSTALLE L’APPLICATION (icône sur ton écran d’accueil, plein écran) :',
+      'iPhone : ouvre le lien dans Safari → bouton Partager (carré avec une flèche) → « Sur l’écran d’accueil » → « Ajouter ».',
+      'Android : ouvre le lien dans Chrome → « Installer » (ou menu ⋮ → « Installer l’application »).',
+      'Si tu as ouvert le lien depuis Instagram ou Messenger : ouvre-le d’abord dans Safari / Chrome.',
+      '',
+      'Puis lance Chess Lords depuis l’icône et entre ton code (avec Internet, une seule fois). Ta progression est sauvegardée sur ton compte.',
+      'Un bug ? Options → « Signaler un problème ».',
     ].join('\n');
     $('#newcode').innerHTML = `<p class="ok">${esc(title)} ${esc(who)}</p><div class="code">${esc(code)}</div>
-      <div class="row" style="margin-top:8px"><button id="copycode" class="alt">Copier le code</button><button id="copymsg" class="alt">Copier le message (liens, code, hors ligne)</button></div>
+      <div class="row" style="margin-top:8px"><button id="copycode" class="alt">Copier le code</button><button id="copymsg" class="alt">Copier le message (lien, code, installation)</button></div>
       <p class="muted">Ce code n'est affiché qu'une seule fois : le serveur n'en garde qu'une empreinte.</p>
       <details><summary>Voir le message</summary><pre>${esc(msg)}</pre></details>`;
     $('#copycode').onclick = () => navigator.clipboard.writeText(code).then(() => ($('#copycode').textContent = 'Copié ✓'));
