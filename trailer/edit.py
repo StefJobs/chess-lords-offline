@@ -75,7 +75,7 @@ if LANG == 'fr':
     TEXTS = [(TEXTS_FR[t], a, b, y) for (t, a, b, y) in TEXTS]
 
 DARK_FROM, DARK_TO = 32.30, 33.388  # Baphomet entièrement déployé → bref passage au noir
-BETA_AT = 35.485                    # PRIVATE BETA sur la frappe finale
+BETA_AT = 33.388                    # PRIVATE BETA apparaît avec l'illustration
 
 GOLD = (236, 198, 112)
 INK = (20, 10, 4)
