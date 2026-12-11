@@ -11,7 +11,8 @@
      l'API du serveur, protégée par la clé d'administration (vérifiée côté serveur, essais limités). */
   :root { --bg: #0c0608; --panel: #160c10; --line: #4a2416; --gold: #e4c070; --text: #e8d8b8; --dim: #9a8a7a; --red: #c03040; --green: #7cc06a; }
   * { box-sizing: border-box; }
-  body { margin: 0; background: radial-gradient(ellipse at 50% 0%, #2a1418, var(--bg) 60%) fixed; color: var(--text); font: 15px/1.4 'Pixelify Sans', system-ui, sans-serif; }
+  html { background: var(--bg); }
+  body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at 50% 0%, #2a1418, var(--bg) 60%) no-repeat; color: var(--text); font: 15px/1.4 'Pixelify Sans', system-ui, sans-serif; }
   header { padding: 18px 16px 8px; text-align: center; }
   h1 { font: 40px/1 'Pirata One', serif; color: var(--gold); margin: 0; text-shadow: 0 3px 0 #3a1a08; }
   .sub { color: var(--red); letter-spacing: 3px; text-transform: uppercase; font-size: 13px; }
@@ -40,6 +41,26 @@
   details summary { cursor: pointer; color: var(--gold); }
   .bar { height: 6px; background: #2e1a14; width: 90px; display: inline-block; vertical-align: middle; }
   .bar i { display: block; height: 100%; background: var(--gold); }
+  /* V14.43 — testeurs en fiches (lisibles et touchables sur téléphone) ; toucher une fiche l'ouvre */
+  .t-list { display: grid; gap: 10px; }
+  @media (min-width: 900px) { .t-list { grid-template-columns: 1fr 1fr; align-items: start; } }
+  .tester { background: #120a0e; border: 2px solid #6a4626; }
+  .tester.off { opacity: 0.55; }
+  .tester > summary { list-style: none; display: flex; align-items: center; gap: 10px; padding: 12px 14px; color: var(--text); min-height: 56px; }
+  .tester > summary::-webkit-details-marker { display: none; }
+  .tester > summary::after { content: '▸'; color: var(--gold); margin-left: auto; font-size: 18px; transition: transform .15s; }
+  .tester[open] > summary::after { transform: rotate(90deg); }
+  .tester > summary .who { min-width: 0; }
+  .tester > summary b { display: block; font-size: 17px; color: var(--gold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .t-body { padding: 4px 14px 14px; border-top: 1px solid #2e1a14; }
+  .t-sec { padding: 10px 0; border-bottom: 1px solid #2e1a14; }
+  .t-sec:last-child { border-bottom: none; }
+  .t-sec > .lbl { color: var(--dim); font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 6px; }
+  .t-body .code { font-size: 17px; letter-spacing: 1px; padding: 8px 10px; word-break: break-all; }
+  .t-body select { width: 100%; }
+  .t-body label { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+  .t-body input[type=checkbox] { width: 22px; height: 22px; }
+  .t-body .row button { flex: 1 1 auto; }
 </style>
 </head>
 <body>
@@ -69,7 +90,9 @@
         </div>
         <div id="newcode" style="margin-top:12px"></div>
       </div>
-      <div class="box scroll"><table id="testers"></table></div>
+      <div class="box"><div class="row" style="justify-content:space-between"><b>Bêta-testeurs</b><span class="muted" id="tcount"></span></div>
+        <p class="muted" style="margin:6px 0 10px">Touchez un testeur pour voir son code, son profil et ses statistiques.</p>
+        <div id="testers" class="t-list"></div></div>
     </div>
     <div id="tab-missions" hidden><div class="box scroll"><p class="muted">Toutes les tentatives des bêta-testeurs, de la mission la plus difficile (taux de défaite) à la plus facile.</p><table id="missions"></table></div></div>
     <div id="tab-reports" hidden><div class="box"><div class="row"><span>Afficher :</span><select id="rfilter"><option value="">tous</option><option value="new">nouveaux</option><option value="progress">en cours</option><option value="fixed">corrigés</option></select></div><div id="reports"></div></div></div>
@@ -118,9 +141,9 @@
     for (const t of ['testers', 'missions', 'reports']) $(`#tab-${t}`).hidden = t !== b.dataset.tab;
   }));
 
-  function codeBox(title, who, code) {
+  function inviteMessage(code) {
     const link = location.origin + '/';
-    const msg = [
+    return [
       'Bienvenue dans la bêta privée de Chess Lords !',
       '',
       `Lien du jeu : ${link}`,
@@ -135,12 +158,22 @@
       'Puis lance Chess Lords depuis l’icône et entre ton code (avec Internet, une seule fois). Ta progression est sauvegardée sur ton compte.',
       'Un bug ? Options → « Signaler un problème ».',
     ].join('\n');
+  }
+
+  function copy(btn, text) {
+    const done = () => { const t = btn.textContent; btn.textContent = 'Copié ✓'; setTimeout(() => (btn.textContent = t), 1500); };
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done, () => window.prompt('Copiez :', text));
+    else window.prompt('Copiez :', text);
+  }
+
+  function codeBox(title, who, code) {
+    const msg = inviteMessage(code);
     $('#newcode').innerHTML = `<p class="ok">${esc(title)} ${esc(who)}</p><div class="code">${esc(code)}</div>
       <div class="row" style="margin-top:8px"><button id="copycode" class="alt">Copier le code</button><button id="copymsg" class="alt">Copier le message (lien, code, installation)</button></div>
-      <p class="muted">Ce code n'est affiché qu'une seule fois : le serveur n'en garde qu'une empreinte.</p>
+      <p class="muted">Vous le retrouverez à tout moment dans la fiche du testeur (liste ci-dessous).</p>
       <details><summary>Voir le message</summary><pre>${esc(msg)}</pre></details>`;
-    $('#copycode').onclick = () => navigator.clipboard.writeText(code).then(() => ($('#copycode').textContent = 'Copié ✓'));
-    $('#copymsg').onclick = () => navigator.clipboard.writeText(msg).then(() => ($('#copymsg').textContent = 'Copié ✓'));
+    $('#copycode').onclick = (e) => copy(e.currentTarget, code);
+    $('#copymsg').onclick = (e) => copy(e.currentTarget, msg);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -162,35 +195,53 @@
 
   function renderTesters(list) {
     const t = $('#testers');
-    t.innerHTML = `<tr><th>Testeur</th><th>Profil et droits</th><th>Connexions</th><th>Jeu</th><th>Progression réelle</th><th>Missions</th><th>Multijoueur</th><th>Actions</th></tr>` +
-      list.map((a) => `<tr class="${a.active ? '' : 'off'}" data-id="${a.id}">
-        <td><b>${esc(a.pseudo || '(pas encore connecté)')}</b><br><span class="muted">${esc(a.label)} · code …${esc(a.codeHint)}</span><br>${a.active ? '<span class="pill ok">actif</span>' : '<span class="pill err">désactivé</span>'}</td>
-        <td><select data-act="profile"><option value="classic" ${a.profile === 'classic' ? 'selected' : ''}>Classique</option><option value="advanced" ${a.profile === 'advanced' ? 'selected' : ''}>Avancé (toutes les missions)</option></select><br>
-          <label><input type="checkbox" data-act="dev" ${a.dev ? 'checked' : ''}/> Outils développeur (Studio, WIN RAPIDE)</label></td>
-        <td>1re : ${date(a.firstLogin)}<br>Dernière : ${date(a.lastSeen || a.lastLogin)}<br>${a.sessions} session(s) · ${a.devices} appareil(s)</td>
-        <td>${dur(a.playMs)} de jeu actif</td>
-        <td>${progressCell(a.progress)}</td>
-        <td>${a.attempts} tentative(s)<br>${a.wins} V · ${a.losses} D
-          ${Object.keys(a.missions).length ? `<details><summary>détail</summary><table>${Object.entries(a.missions).map(([k, m]) => `<tr><td>${esc(k)}</td><td>${m.attempts} t.</td><td>${m.wins} V</td><td>${m.losses} D</td>${m.forced ? `<td class="muted">${m.forced} hors prog.</td>` : '<td></td>'}</tr>`).join('')}</table></details>` : ''}</td>
-        <td>${a.online.games} partie(s)<br>${a.online.wins} V · ${a.online.losses} D · ${a.online.draws} N</td>
-        <td><div class="row"><button class="alt" data-act="active">${a.active ? 'Désactiver' : 'Réactiver'}</button>
-          <button class="alt" data-act="code">Remplacer le code</button><button class="danger" data-act="reset">Réinitialiser la progression</button></div></td></tr>`).join('');
-    t.querySelectorAll('tr[data-id]').forEach((tr) => {
-      const id = tr.dataset.id;
+    const open = new Set([...t.querySelectorAll('details[open]')].map((d) => d.dataset.id));
+    $('#tcount').textContent = `${list.length} testeur(s)`;
+    t.innerHTML = list.length ? list.map((a) => `<details class="tester ${a.active ? '' : 'off'}" data-id="${a.id}" ${open.has(a.id) ? 'open' : ''}>
+      <summary><div class="who"><b>${esc(a.pseudo || a.label || '(sans nom)')}</b>
+        <span class="muted">${a.pseudo && a.label ? esc(a.label) + ' · ' : ''}${a.pseudo ? '' : 'pas encore connecté · '}${esc(PROFILE[a.profile])}${a.dev ? ' + dév.' : ''}</span></div>
+        ${a.active ? '<span class="pill ok">actif</span>' : '<span class="pill err">désactivé</span>'}</summary>
+      <div class="t-body">
+        <div class="t-sec"><div class="lbl">Code personnel</div>
+          ${a.code ? `<div class="code">${esc(a.code)}</div>
+          <div class="row" style="margin-top:8px"><button class="alt" data-act="copycode">Copier le code</button><button class="alt" data-act="copymsg">Copier le message</button></div>`
+          : `<p class="muted" style="margin:0">Code …${esc(a.codeHint)} — créé avant cette version, il n'est pas récupérable (seule son empreinte est gardée). Le testeur peut continuer à l'utiliser ; pour le revoir ici, remplacez-le (sa progression est conservée).</p>`}
+        </div>
+        <div class="t-sec"><div class="lbl">Profil et droits</div>
+          <select data-act="profile"><option value="classic" ${a.profile === 'classic' ? 'selected' : ''}>Classique</option><option value="advanced" ${a.profile === 'advanced' ? 'selected' : ''}>Avancé (toutes les missions)</option></select>
+          <label><input type="checkbox" data-act="dev" ${a.dev ? 'checked' : ''}/> Outils développeur (Studio, WIN RAPIDE)</label>
+          <div class="row" style="margin-top:8px"><input data-act="label" value="${esc(a.label)}" placeholder="Note (prénom…)" maxlength="60" style="flex:1;min-width:0" /><button class="alt" data-act="savelabel">Enregistrer</button></div></div>
+        <div class="t-sec"><div class="lbl">Activité</div>
+          1re connexion : ${date(a.firstLogin)} · dernière : ${date(a.lastSeen || a.lastLogin)}<br>${a.sessions} session(s) · ${a.devices} appareil(s) · ${dur(a.playMs)} de jeu actif</div>
+        <div class="t-sec"><div class="lbl">Progression réelle</div>${progressCell(a.progress) || '<span class="muted">—</span>'}</div>
+        <div class="t-sec"><div class="lbl">Missions</div>${a.attempts} tentative(s) · ${a.wins} V · ${a.losses} D
+          ${Object.keys(a.missions).length ? `<details><summary>détail</summary><table>${Object.entries(a.missions).map(([k, m]) => `<tr><td>${esc(k)}</td><td>${m.attempts} t.</td><td>${m.wins} V</td><td>${m.losses} D</td>${m.forced ? `<td class="muted">${m.forced} hors prog.</td>` : '<td></td>'}</tr>`).join('')}</table></details>` : ''}
+          <br>Multijoueur : ${a.online.games} partie(s) · ${a.online.wins} V · ${a.online.losses} D · ${a.online.draws} N</div>
+        <div class="t-sec"><div class="row"><button class="alt" data-act="active">${a.active ? 'Désactiver' : 'Réactiver'}</button>
+          <button class="alt" data-act="code">Remplacer le code</button><button class="danger" data-act="reset">Réinitialiser la progression</button></div></div>
+      </div></details>`).join('') : '<p class="muted">Aucun testeur pour l’instant.</p>';
+    t.querySelectorAll('details.tester').forEach((el) => {
+      const id = el.dataset.id;
       const a = list.find((x) => x.id === id);
-      tr.querySelector('[data-act=profile]').onchange = (e) => api('POST', `/api/admin/testers/${id}`, { profile: e.target.value }).then(load);
-      tr.querySelector('[data-act=dev]').onchange = (e) => api('POST', `/api/admin/testers/${id}`, { dev: e.target.checked }).then(load);
-      tr.querySelector('[data-act=active]').onclick = () => {
+      const q = (k) => el.querySelector(`[data-act=${k}]`);
+      if (a.code) {
+        q('copycode').onclick = (e) => copy(e.currentTarget, a.code);
+        q('copymsg').onclick = (e) => copy(e.currentTarget, inviteMessage(a.code));
+      }
+      q('profile').onchange = (e) => api('POST', `/api/admin/testers/${id}`, { profile: e.target.value }).then(load);
+      q('dev').onchange = (e) => api('POST', `/api/admin/testers/${id}`, { dev: e.target.checked }).then(load);
+      q('savelabel').onclick = () => api('POST', `/api/admin/testers/${id}`, { label: q('label').value }).then(load);
+      q('active').onclick = () => {
         if (a.active && !confirm(`Désactiver l'accès de ${a.pseudo || a.label || 'ce testeur'} ? Ses sessions seront fermées immédiatement (sa sauvegarde est conservée).`)) return;
         api('POST', `/api/admin/testers/${id}`, { active: !a.active }).then(load);
       };
-      tr.querySelector('[data-act=code]').onclick = async () => {
+      q('code').onclick = async () => {
         if (!confirm(`Remplacer le code de ${a.pseudo || a.label || 'ce testeur'} ? L'ancien code ne fonctionnera plus et ses appareils devront saisir le nouveau. Sa sauvegarde est conservée.`)) return;
         const r = await api('POST', `/api/admin/testers/${id}/code`);
         codeBox('Nouveau code pour', a.pseudo || a.label, r.code);
         load();
       };
-      tr.querySelector('[data-act=reset]').onclick = () => {
+      q('reset').onclick = () => {
         if (!confirm(`Réinitialiser TOUTE la progression de ${a.pseudo || a.label || 'ce testeur'} (campagnes, statistiques) ? Action définitive.`)) return;
         api('POST', `/api/admin/testers/${id}/reset`).then(load);
       };
