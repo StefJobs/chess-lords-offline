@@ -80,6 +80,8 @@
   const $ = (s) => document.querySelector(s);
   const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const KEY = 'chesslords.admin.key';
+  /** Version hors ligne (GitHub Pages) : instructions jointes au message envoyé aux testeurs. */
+  const OFFLINE = 'https://stefjobs.github.io/chess-lords-offline/';
   let key = sessionStorage.getItem(KEY) || '';
   const PROFILE = { classic: 'Classique', advanced: 'Avancé' };
   const STATUS = { new: 'Nouveau', progress: 'En cours', fixed: 'Corrigé' };
@@ -120,10 +122,27 @@
 
   function codeBox(title, who, code) {
     const link = location.origin + '/';
-    const msg = `Bienvenue dans la bêta privée de Chess Lords !\nLien : ${link}\nTon code personnel : ${code}\n(Ne le partage pas : il donne accès à ton compte.)`;
+    const msg = [
+      'Bienvenue dans la bêta privée de Chess Lords !',
+      '',
+      'EN LIGNE (progression sauvegardée sur ton compte, multijoueur)',
+      `Lien : ${link}`,
+      `Ton code personnel : ${code}`,
+      '(Ne le partage pas : il donne accès à ton compte.)',
+      '',
+      'HORS LIGNE (avion, sans Internet)',
+      `Lien : ${OFFLINE}`,
+      'iPhone :',
+      '1. Ouvre le lien dans Safari.',
+      '2. Bouton Partager (carré avec une flèche) → « Sur l’écran d’accueil ».',
+      '3. Ouvre Chess Lords depuis la nouvelle icône, puis touche « Télécharger » (avec Internet, une seule fois).',
+      'Android : ouvre le lien dans Chrome → menu ⋮ → « Ajouter à l’écran d’accueil », puis ouvre l’icône et touche « Télécharger ».',
+      'Ensuite le jeu fonctionne sans réseau. La progression hors ligne est séparée de ton compte en ligne, et le multijoueur n’y est pas disponible.',
+    ].join('\n');
     $('#newcode').innerHTML = `<p class="ok">${esc(title)} ${esc(who)}</p><div class="code">${esc(code)}</div>
-      <div class="row" style="margin-top:8px"><button id="copycode" class="alt">Copier le code</button><button id="copymsg" class="alt">Copier le message (lien + code)</button></div>
-      <p class="muted">Ce code n'est affiché qu'une seule fois : le serveur n'en garde qu'une empreinte.</p>`;
+      <div class="row" style="margin-top:8px"><button id="copycode" class="alt">Copier le code</button><button id="copymsg" class="alt">Copier le message (liens, code, hors ligne)</button></div>
+      <p class="muted">Ce code n'est affiché qu'une seule fois : le serveur n'en garde qu'une empreinte.</p>
+      <details><summary>Voir le message</summary><pre>${esc(msg)}</pre></details>`;
     $('#copycode').onclick = () => navigator.clipboard.writeText(code).then(() => ($('#copycode').textContent = 'Copié ✓'));
     $('#copymsg').onclick = () => navigator.clipboard.writeText(msg).then(() => ($('#copymsg').textContent = 'Copié ✓'));
     window.scrollTo({ top: 0, behavior: 'smooth' });
